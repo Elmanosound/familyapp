@@ -38,7 +38,8 @@ RUN --mount=type=cache,target=/root/.npm \
 FROM deps AS build
 COPY . .
 # Build in dependency order. `npm run build -w server` runs
-# `prisma generate` first, which writes /app/node_modules/.prisma
+# `prisma generate` first, which writes the Prisma 7 client into
+# server/src/generated/prisma; tsc then compiles it to server/dist/generated.
 RUN npm run build -w shared \
  && npm run build -w server \
  && npm run build -w client
@@ -50,8 +51,8 @@ ENV NODE_ENV=production
 ENV PORT=8080
 
 # We copy the full (hoisted) node_modules from the build stage.
-# This includes the generated Prisma client (/app/node_modules/.prisma)
-# and the prisma CLI used at startup for `prisma db push`.
+# This includes the prisma CLI and @prisma/adapter-pg used at startup.
+# The generated Prisma client itself ships inside server/dist/generated.
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/package-lock.json ./package-lock.json
@@ -60,10 +61,13 @@ COPY --from=build /app/package-lock.json ./package-lock.json
 COPY --from=build /app/shared/package.json ./shared/package.json
 COPY --from=build /app/shared/src ./shared/src
 
-# Compiled server + Prisma schema
+# Compiled server (incl. generated Prisma client) + Prisma schema/config.
+# prisma.config.ts must sit in the CLI's cwd (/app/server) for
+# `prisma migrate deploy` to find the schema, migrations and DATABASE_URL.
 COPY --from=build /app/server/package.json ./server/package.json
 COPY --from=build /app/server/dist ./server/dist
 COPY --from=build /app/server/prisma ./server/prisma
+COPY --from=build /app/server/prisma.config.ts ./server/prisma.config.ts
 
 # Built static client — Express serves this in production
 COPY --from=build /app/client/dist ./client

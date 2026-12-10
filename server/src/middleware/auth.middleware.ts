@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { User } from '@prisma/client';
+import type { User } from '../generated/prisma/client.js';
 import { verifyAccessToken } from '../utils/jwt.js';
 import { prisma } from '../config/db.js';
 import { UnauthorizedError } from '../utils/errors.js';

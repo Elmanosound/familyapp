@@ -128,7 +128,7 @@ ok "Build terminé"
 log "Application des migrations de base de données…"
 ENV_VARS=$(grep -v '^\s*#' "$INSTALL_DIR/.env" | grep -v '^\s*$' | xargs)
 sudo -u "$APP_USER" env $ENV_VARS \
-  npx prisma migrate deploy --schema=server/prisma/schema.prisma
+  npm run -w server db:deploy
 ok "Migrations appliquées"
 
 # ── 7. Redémarrage du service ─────────────────────────────────────────────────

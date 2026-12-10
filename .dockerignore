@@ -38,3 +38,6 @@ npm-debug.log*
 # Documentation that doesn't need to ship in the image
 README.md
 docs/
+
+# Prisma client generated locally (regenerated inside the image)
+server/src/generated

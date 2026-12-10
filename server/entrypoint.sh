@@ -29,9 +29,14 @@ fi
 # Probe the users table. Success → legacy/already-migrated DB.
 # Failure (table doesn't exist) → fresh DB.
 echo "[entrypoint] Detecting database state..."
-DB_STATE=$(node --input-type=commonjs -e '
-const { PrismaClient } = require("@prisma/client");
-const p = new PrismaClient();
+DB_STATE=$(node --input-type=module -e '
+// Prisma 7: the client is generated into src/generated (compiled to dist/)
+// and needs the PostgreSQL driver adapter.
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./dist/generated/prisma/client.js";
+const p = new PrismaClient({
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000 }),
+});
 p.user.count()
   .then(() => {
     process.stdout.write("legacy\n");
