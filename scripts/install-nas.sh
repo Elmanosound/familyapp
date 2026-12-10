@@ -1,14 +1,20 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════════
-# FamilyApp — Script d'installation NAS (Zorin OS 18 / Ubuntu 22.04)
+# FamilyApp — Script d'installation NAS
+# Testé pour Zorin OS 17 (base Ubuntu 22.04) et Zorin OS 18 (base Ubuntu 24.04).
+#
+# Guide pas à pas : docs/install-zorin.md
 #
 # Usage :
-#   git clone https://github.com/Elmanosound/familyapp /opt/familyapp
+#   sudo apt update && sudo apt install -y git
+#   sudo git clone https://github.com/Elmanosound/familyapp /opt/familyapp
 #   cd /opt/familyapp
-#   cp .env.nas.example .env && nano .env   # remplir les secrets
-#   sudo bash scripts/install-nas.sh
+#   sudo bash scripts/install-nas.sh        # 1er lancement : crée .env puis s'arrête
+#   nano .env                               # remplir les CHANGE_ME
+#   sudo bash scripts/install-nas.sh        # 2e lancement : installe tout
 #
-# Ce script peut être relancé en toute sécurité pour mettre à jour l'application.
+# Ce script peut être relancé en toute sécurité (réparation, mise à jour du
+# service systemd).
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set -euo pipefail
@@ -67,7 +73,12 @@ if grep -vE "^\s*#" "$INSTALL_DIR/.env" | grep -qE "CHANGE_ME"; then
 fi
 log ".env valide"
 
-# ── 2. Node.js 20 ─────────────────────────────────────────────────────────────
+# Paquets de base utilisés par la suite du script (absents d'une Zorin fraîche)
+apt-get update -qq
+apt-get install -y -qq curl ca-certificates git >/dev/null
+log "Paquets de base (curl, git, certificats) ✓"
+
+# ── 2. Node.js 22 ─────────────────────────────────────────────────────────────
 step "2/7 — Node.js 22"
 
 install_node() {
@@ -152,6 +163,19 @@ log "Migrations appliquées"
 # ── 6. Service systemd ─────────────────────────────────────────────────────────
 step "6/7 — Service systemd"
 
+# Les anciennes versions du service tournaient depuis la racine : les fichiers
+# uploadés atterrissaient dans ./uploads alors que le serveur sert server/uploads.
+# On les déplace une fois pour qu'ils redeviennent visibles et sauvegardés.
+LEGACY_UPLOADS="$INSTALL_DIR/uploads"
+SERVER_UPLOADS="$INSTALL_DIR/server/uploads"
+if [[ -d "$LEGACY_UPLOADS" ]] && [[ -n "$(ls -A "$LEGACY_UPLOADS" 2>/dev/null)" ]]; then
+  mkdir -p "$SERVER_UPLOADS"
+  cp -an "$LEGACY_UPLOADS/." "$SERVER_UPLOADS/"
+  chown -R "$APP_USER:$APP_USER" "$SERVER_UPLOADS"
+  mv "$LEGACY_UPLOADS" "$INSTALL_DIR/uploads.migrated-$(date +%Y%m%d%H%M%S)"
+  log "Anciens uploads déplacés vers server/uploads (copie d'origine conservée)"
+fi
+
 sed \
   -e "s|INSTALL_DIR|$INSTALL_DIR|g" \
   -e "s|FAMILYAPP_USER|$APP_USER|g" \
@@ -234,6 +258,12 @@ if [[ -n "$DEB" ]]; then
 else
   APPIMAGE=$(ls "$INSTALL_DIR/dist-electron/"*.AppImage 2>/dev/null | head -1 || true)
   if [[ -n "$APPIMAGE" ]]; then
+    # Les AppImage ont besoin de FUSE 2, absent par défaut :
+    # libfuse2t64 sur Zorin 18 / Ubuntu 24.04, libfuse2 sur Zorin 17 / Ubuntu 22.04.
+    if ! ldconfig -p | grep -q 'libfuse.so.2'; then
+      apt-get install -y libfuse2t64 2>/dev/null || apt-get install -y libfuse2
+      log "FUSE 2 installé (requis pour lancer l'AppImage)"
+    fi
     chmod +x "$APPIMAGE"
     chown "$APP_USER:$APP_USER" "$APPIMAGE"
 
