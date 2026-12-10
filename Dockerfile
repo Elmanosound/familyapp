@@ -12,7 +12,7 @@
 # ============================================================
 
 # ─── Stage 1: base image shared by every stage ──────────────
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 # OpenSSL for Prisma engine, tini for proper PID 1 signal handling,
 # wget for the container healthcheck.

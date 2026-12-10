@@ -56,8 +56,8 @@ familyapp/
 
 ## Pre-requis
 
-- **Node.js** >= 18 (LTS recommande)
-- **npm** >= 9
+- **Node.js** 24 LTS (`.nvmrc` fourni ; `nvm use` choisit la bonne version)
+- **npm** >= 10 (fourni avec Node 24)
 - **Base de donnees** : aucune installation requise par defaut (SQLite embarque).
   PostgreSQL 14+ est supporte en option (voir [Basculer vers PostgreSQL](#basculer-vers-postgresql)).
 

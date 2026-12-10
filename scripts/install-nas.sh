@@ -78,19 +78,21 @@ apt-get update -qq
 apt-get install -y -qq curl ca-certificates git >/dev/null
 log "Paquets de base (curl, git, certificats) ✓"
 
-# ── 2. Node.js 22 ─────────────────────────────────────────────────────────────
-step "2/7 — Node.js 22"
+# ── 2. Node.js 24 LTS ─────────────────────────────────────────────────────────
+# Le Node.js des dépôts Zorin/Ubuntu (18.x) est trop ancien : on installe la
+# LTS 24 depuis NodeSource. Version alignée sur le Dockerfile (node:24-alpine).
+step "2/7 — Node.js 24 LTS"
 
 install_node() {
-  warn "Installation de Node.js 22 via NodeSource…"
-  curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+  warn "Installation de Node.js 24 LTS via NodeSource…"
+  curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
   apt-get install -y nodejs
 }
 
 if command -v node &>/dev/null; then
   NODE_MAJOR=$(node --version | sed 's/v//' | cut -d. -f1)
-  if [[ "$NODE_MAJOR" -lt 22 ]]; then
-    warn "Node.js $NODE_MAJOR détecté — mise à jour vers Node.js 22 requise (Electron 42+)"
+  if [[ "$NODE_MAJOR" -lt 24 ]]; then
+    warn "Node.js $NODE_MAJOR détecté — mise à jour vers Node.js 24 LTS requise"
     install_node
   else
     log "Node.js $(node --version) ✓"
