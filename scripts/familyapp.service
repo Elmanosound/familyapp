@@ -8,13 +8,16 @@ Wants=postgresql.service
 Type=simple
 User=FAMILYAPP_USER
 Group=FAMILYAPP_USER
-WorkingDirectory=INSTALL_DIR
+# Run from server/ (like the Docker image) so uploads written by multer
+# (cwd/uploads) land in server/uploads, the folder that is served, cleaned
+# and backed up.
+WorkingDirectory=INSTALL_DIR/server
 
 # Load environment variables from the .env file
 EnvironmentFile=INSTALL_DIR/.env
 
 # Run the compiled Express server
-ExecStart=/usr/bin/node server/dist/index.js
+ExecStart=/usr/bin/node dist/index.js
 
 # Restart the service 5 s after an unexpected crash, up to 5 times per minute.
 Restart=on-failure

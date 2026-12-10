@@ -208,6 +208,18 @@ docker compose up -d --build
 
 L'app est ensuite accessible sur http://localhost:8080.
 
+### Sur un PC Zorin OS / Ubuntu (installation native)
+
+Pour transformer un PC sous Zorin OS 17/18 (ou Ubuntu 22.04/24.04) en serveur
+familial, avec service systemd, PostgreSQL, sauvegardes quotidiennes et
+application de bureau, voir le guide pas à pas :
+[`docs/install-zorin.md`](docs/install-zorin.md).
+
+```bash
+sudo git clone https://github.com/Elmanosound/familyapp /opt/familyapp
+cd /opt/familyapp && sudo bash scripts/install-nas.sh
+```
+
 ### Sur Google Cloud
 
 Voir le guide complet : [`docs/deploy-gcp.md`](docs/deploy-gcp.md).

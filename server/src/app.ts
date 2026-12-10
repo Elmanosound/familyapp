@@ -85,15 +85,21 @@ app.get('/health', (_req, res) => {
 });
 
 // ─── Production: serve the built React client ─────────────────────
-// In production, the compiled app file lives at /app/server/dist/app.js
-// and the client static files are copied to /app/client by the Dockerfile.
+// In production, the compiled app file lives at <root>/server/dist/app.js.
+//   - Docker: the Dockerfile copies the built client to /app/client.
+//   - Native install (NAS script): the built client stays in <root>/client/dist,
+//     while <root>/client/index.html is the unbuilt Vite source page.
 // In development, the Vite dev server handles the client on port 5173,
 // so this block is skipped.
 if (env.NODE_ENV === 'production') {
   // Allow explicit override, otherwise derive from __dirname so we work
-  // regardless of cwd: /app/server/dist/app.js → /app/client
+  // regardless of cwd. Prefer client/dist so a native install never serves
+  // the Vite source index.html (which renders a blank page).
+  const rootClient = path.resolve(__dirname, '..', '..', 'client');
+  const builtClient = path.join(rootClient, 'dist');
   const clientDist =
-    env.CLIENT_DIST_PATH ?? path.resolve(__dirname, '..', '..', 'client');
+    env.CLIENT_DIST_PATH ??
+    (fs.existsSync(path.join(builtClient, 'index.html')) ? builtClient : rootClient);
 
   if (fs.existsSync(path.join(clientDist, 'index.html'))) {
     logger.info({ clientDist }, '[app] Serving static client');
