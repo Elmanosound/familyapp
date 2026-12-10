@@ -1,12 +1,16 @@
 generator client {
-  provider = "prisma-client-js"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  // Emit ".js" import specifiers so the tsc output in dist/ runs on plain Node ESM.
+  importFileExtension = "js"
 }
 
 datasource db {
   // Switch to "sqlite" for zero-dependency local dev (use file:./dev.db).
   // Default is PostgreSQL — required for production / Docker Compose / Cloud SQL.
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // Connection URL lives in prisma.config.ts (CLI) and src/config/db.ts (runtime).
 }
 
 // ─── USER ──────────────────────────────────────────────────

@@ -21,3 +21,6 @@ caddy_config/
 .vscode/
 electron/dist/
 dist-electron/
+
+# Prisma 7 generated client (run `npm run -w server db:generate`)
+server/src/generated/

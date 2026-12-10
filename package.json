@@ -18,6 +18,9 @@
     "electron:dev":         "npm run electron:compile && electron .",
     "electron:build:linux": "npm run electron:compile && electron-builder --linux --x64"
   },
+  "overrides": {
+    "effect": "3.22.6"
+  },
   "build": {
     "appId":       "com.familyapp.nas",
     "productName": "FamilyApp",
