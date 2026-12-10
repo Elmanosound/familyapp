@@ -1,4 +1,4 @@
-import { ZodSchema } from 'zod';
+import type { ZodType } from 'zod';
 import { Request, Response, NextFunction } from 'express';
 
 /**
@@ -15,14 +15,14 @@ import { Request, Response, NextFunction } from 'express';
  *   router.post('/login', validate(LoginSchema), login);
  */
 export const validate =
-  (schema: ZodSchema) =>
+  (schema: ZodType) =>
   (req: Request, res: Response, next: NextFunction): void => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
       res.status(400).json({
         error: 'Données invalides',
-        details: result.error.errors.map((e) => ({
+        details: result.error.issues.map((e) => ({
           field:   e.path.join('.') || 'body',
           message: e.message,
         })),

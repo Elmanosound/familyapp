@@ -4,13 +4,16 @@ import { z } from 'zod';
 
 /** Validates that a string can be parsed as a date. */
 const isoDate = z
-  .string({ required_error: 'La date est requise' })
+  .string({ error: 'La date est requise' })
   .min(1, 'La date est requise')
   .refine((v) => !isNaN(Date.parse(v)), { message: 'Date invalide' });
 
 /** Positive non-zero monetary amount. */
 const positiveAmount = z
-  .number({ required_error: 'Le montant est requis', invalid_type_error: 'Le montant doit être un nombre' })
+  .number({
+    error: (issue) =>
+      issue.input === undefined ? 'Le montant est requis' : 'Le montant doit être un nombre',
+  })
   .positive('Le montant doit être positif');
 
 /** ISO 4217 currency code (3 chars). Defaults in the controllers to "EUR". */
@@ -52,7 +55,7 @@ export const ContributeGoalSchema = z.object({
 // ── Envelopes ─────────────────────────────────────────────────────────────────
 
 const PeriodEnum = z.enum(['monthly', 'weekly', 'yearly'], {
-  errorMap: () => ({ message: "Période invalide — 'monthly', 'weekly' ou 'yearly'" }),
+  error: "Période invalide — 'monthly', 'weekly' ou 'yearly'",
 });
 
 export const CreateEnvelopeSchema = z.object({
@@ -70,7 +73,7 @@ export const UpdateEnvelopeSchema = CreateEnvelopeSchema.partial();
 // ── Recurring expenses ────────────────────────────────────────────────────────
 
 const FrequencyEnum = z.enum(['weekly', 'monthly', 'quarterly', 'yearly'], {
-  errorMap: () => ({ message: "Fréquence invalide — 'weekly', 'monthly', 'quarterly' ou 'yearly'" }),
+  error: "Fréquence invalide — 'weekly', 'monthly', 'quarterly' ou 'yearly'",
 });
 
 export const CreateRecurringSchema = z.object({
@@ -89,7 +92,7 @@ export const UpdateRecurringSchema = CreateRecurringSchema.partial();
 
 const IncomeCategoryEnum = z.enum(
   ['salary', 'freelance', 'rental', 'investment', 'gift', 'other'],
-  { errorMap: () => ({ message: 'Catégorie de revenu invalide' }) },
+  { error: 'Catégorie de revenu invalide' },
 );
 
 export const CreateIncomeSchema = z.object({

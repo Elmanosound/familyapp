@@ -58,12 +58,12 @@ echo "[entrypoint] Database state: ${DB_STATE}"
 # fine, we swallow the error and let migrate deploy handle the rest.
 if [ "$DB_STATE" = "legacy" ] && [ -n "$INIT_MIGRATION" ]; then
   echo "[entrypoint] Baselining migration '${INIT_MIGRATION}'..."
-  npx prisma migrate resolve --applied "$INIT_MIGRATION" 2>&1 || true
+  npx --no prisma migrate resolve --applied "$INIT_MIGRATION" 2>&1 || true
 fi
 
 # ── Apply pending migrations ──────────────────────────────────
 echo "[entrypoint] Applying pending migrations..."
-npx prisma migrate deploy
+npx --no prisma migrate deploy
 echo "[entrypoint] Migrations OK."
 
 # ── Start server ──────────────────────────────────────────────

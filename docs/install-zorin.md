@@ -102,7 +102,7 @@ sudo bash scripts/install-nas.sh
 Le script enchaîne 7 étapes et affiche un résumé à la fin :
 
 1. Vérifie qu'il ne reste aucun `CHANGE_ME` dans `.env`, installe `curl` et `git`
-2. Installe **Node.js 22** (via NodeSource) si besoin
+2. Installe **Node.js 24 LTS** (via NodeSource) : le Node 18 fourni par Zorin est trop ancien
 3. Installe **PostgreSQL**, crée l'utilisateur et la base
 4. Installe les dépendances et compile le serveur et l'interface
 5. Applique les migrations de la base
@@ -251,6 +251,7 @@ Deux cas où il faut relancer **`sudo bash scripts/install-nas.sh`** à la place
 | Page blanche sur `http://<IP>:5000` | Ancienne version du serveur qui servait la page source. Mettez à jour (`update-nas.sh`) puis redémarrez. En attendant : `CLIENT_DIST_PATH=/opt/familyapp/client/dist` dans `.env`. |
 | Les photos ne s'affichent pas, ou manquent dans les sauvegardes | Installations antérieures à ce guide : les fichiers étaient écrits dans `/opt/familyapp/uploads` au lieu de `server/uploads`. Après mise à jour, relancez `sudo bash scripts/install-nas.sh` : il déplace les fichiers et réinstalle le service. |
 | `.env contient encore des valeurs CHANGE_ME` | Une valeur n'a pas été remplacée : `grep CHANGE_ME /opt/familyapp/.env`. |
+| `EBADENGINE`, `Invalid regular expression flags`, ou npm propose d'installer `prisma@8…` | Commandes lancées à la main avec le Node 18 de Zorin et sans `npm install`. Répondez **non** à toute proposition d'installation, puis laissez `install-nas.sh` installer Node 24 et les dépendances. À la main : installez Node 24 (`curl -fsSL https://deb.nodesource.com/setup_24.x \| sudo -E bash - && sudo apt install -y nodejs`), rendez le dossier à votre utilisateur (`sudo chown -R "$USER:$USER" <dossier>`), puis `npm install` **sans sudo**. |
 | Étape 5 : `P1000 Authentication failed` | Le mot de passe de `DATABASE_URL` contient un caractère spécial. Régénérez-le avec `openssl rand -hex 24`, puis relancez le script (il met à jour le mot de passe PostgreSQL). |
 | `systemctl status familyapp` affiche `failed` | Lisez l'erreur : `sudo journalctl -u familyapp -n 50 --no-pager`. |
 | `EADDRINUSE` dans les logs | Le port 5000 est déjà pris : `sudo ss -ltnp | grep 5000`. Changez `PORT` dans `.env` (et `CLIENT_URL`, et le lanceur de bureau). |
