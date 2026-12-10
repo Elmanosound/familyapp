@@ -22,7 +22,9 @@
     "electron:build:linux": "npm run electron:compile && electron-builder --linux --x64"
   },
   "overrides": {
-    "effect": "3.22.6"
+    "effect": "3.22.6",
+    "ws": "^8.23.2",
+    "gaxios": "^7.3.1"
   },
   "build": {
     "appId": "com.familyapp.nas",
@@ -58,15 +60,17 @@
       "main": "electron/dist/main.js"
     }
   },
-  "overrides": {
-    "ws": "^8.23.2",
-    "gaxios": "^7.3.1"
-  },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "concurrently": "^9.1.0",
     "electron": "^45.7.0",
     "electron-builder": "^26.0.12",
     "typescript": "^5.8.3"
+  },
+  "allowScripts": {
+    "prisma": true,
+    "@prisma/engines": true,
+    "esbuild": true,
+    "electron-winstaller": false
   }
 }
