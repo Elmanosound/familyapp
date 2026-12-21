@@ -63,10 +63,10 @@
     "gaxios": "^7.3.1"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "concurrently": "^9.1.0",
     "electron": "^45.7.0",
     "electron-builder": "^26.0.12",
-    "typescript": "^5.8.3"
+    "typescript": "^7.1.2"
   }
 }
